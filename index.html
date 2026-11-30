@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VibeSync Studio — Kinetic Typography & Audio-Reactive Reel Director</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="studio-shell">
+    <!-- TOP BAR -->
+    <header class="top-bar" id="topBar">
+      <div class="top-bar-left">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12h3l2.5-7 4 14 3.5-10 2 3H22"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">VibeSync <span class="brand-accent">Studio</span></span>
+            <span class="brand-tag">REEL DIRECTOR</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-bar-center">
+        <div class="segmented-control" role="group" aria-label="Aspect Ratio">
+          <button type="button" class="seg-btn active" data-aspect="9:16" title="9:16 Vertical Reel">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
+            <span>9:16 Reel</span>
+          </button>
+          <button type="button" class="seg-btn" data-aspect="1:1" title="1:1 Square Feed">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+            <span>1:1 Square</span>
+          </button>
+          <button type="button" class="seg-btn" data-aspect="16:9" title="16:9 Stage & Projector">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/></svg>
+            <span>16:9 Stage</span>
+          </button>
+        </div>
+
+        <button type="button" class="btn btn-secondary safe-zone-toggle" id="safeZonesBtn" title="Toggle Reels & Shorts Safe-Zone Guide (9:16 only, hidden on export)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="4 3"/></svg>
+          <span>Safe Zones</span>
+        </button>
+      </div>
+
+      <div class="top-bar-right">
+        <div class="shortcut-pills" aria-hidden="true">
+          <span class="kbd-hint"><kbd>Space</kbd> Play/Next</span>
+          <span class="kbd-hint"><kbd>B</kbd> Tap</span>
+          <span class="kbd-hint"><kbd>D</kbd> Drop</span>
+          <span class="kbd-hint"><kbd>F</kbd> Stage</span>
+          <span class="kbd-hint"><kbd>R</kbd> Rec</span>
+        </div>
+
+        <button type="button" class="icon-btn" id="settingsBtn" title="Gemini API Settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+
+        <button type="button" class="btn btn-secondary" id="stageModeBtn" title="Fullscreen Stage Mode (F)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>
+          </svg>
+          <span>Stage Mode</span>
+        </button>
+
+        <button type="button" class="btn btn-secondary" id="saveCoverBtn" title="Save Cover Thumbnail (vibesync-cover.png)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+          </svg>
+          <span>Save Cover (.PNG)</span>
+        </button>
+
+        <button type="button" class="btn btn-primary" id="exportBtn" title="Export WebM Video (R)">
+          <span class="rec-dot" id="recDot"></span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="exportIcon">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span id="exportLabel">Export WebM</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- WORKSPACE -->
+    <main class="workspace">
+      <!-- LEFT CONTROL PANEL -->
+      <aside class="panel panel-left" id="leftPanel">
+        <!-- Sticky 3-Tab Switcher -->
+        <div class="left-tabs-bar" role="tablist" aria-label="Studio Controls">
+          <button type="button" class="left-tab-btn active" role="tab" aria-selected="true" data-tab="script">Script</button>
+          <button type="button" class="left-tab-btn" role="tab" aria-selected="false" data-tab="visuals">Visuals</button>
+          <button type="button" class="left-tab-btn" role="tab" aria-selected="false" data-tab="audio">Audio</button>
+        </div>
+
+        <!-- TAB 1: SCRIPT -->
+        <div class="tab-pane active" id="tabScript" data-tab-pane="script">
+          <section class="panel-section">
+            <div class="section-header">
+              <div class="section-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg>
+                <span>Script / Lyrics</span>
+              </div>
+              <span class="badge badge-muted" id="lineCounterBadge">Line 1 / 6</span>
+            </div>
+
+            <div class="preset-row">
+              <button type="button" class="preset-chip active" data-preset="music">Music Hook</button>
+              <button type="button" class="preset-chip" data-preset="startup">Startup Launch</button>
+              <button type="button" class="preset-chip" data-preset="campus">Campus Fest</button>
+            </div>
+
+            <textarea id="scriptInput" class="script-textarea" rows="7" spellcheck="false" placeholder="One kinetic phrase per line..."></textarea>
+
+            <div class="phrase-transport">
+              <button type="button" class="mini-btn" id="prevLineBtn" title="Previous Line (Arrow Left)">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                Prev
+              </button>
+              <label class="toggle-inline" title="Automatically advance on strong bass hits">
+                <input type="checkbox" id="autoAdvanceToggle" checked />
+                <span>Auto-Advance</span>
+              </label>
+              <button type="button" class="mini-btn" id="nextLineBtn" title="Next Line (Arrow Right)">
+                Next
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+          </section>
+
+          <section class="panel-section">
+            <div class="section-header">
+              <div class="section-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                <span>Display &amp; Hook Boost</span>
+              </div>
+            </div>
+
+            <div class="sub-control-label">Display Mode</div>
+            <div class="option-grid-2" id="displayModeGrid" role="group" aria-label="Display Mode">
+              <button type="button" class="opt-pill active" data-display-mode="full">Full Line</button>
+              <button type="button" class="opt-pill" data-display-mode="karaoke">Karaoke (Word)</button>
+            </div>
+
+            <div class="hook-boost-box">
+              <label class="toggle-inline hook-toggle-row" title="Render Line 1 at 120% scale with an accent flash for the first 1.5 seconds">
+                <input type="checkbox" id="hookOpenerToggle" checked />
+                <span><strong>Hook Opener</strong> (1.5s Line 1 Boost)</span>
+              </label>
+              <button type="button" class="mini-btn" id="replayHookBtn" title="Jump to Line 1 to preview the 1.5s Hook Opener">Replay Hook</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- TAB 2: VISUALS -->
+        <div class="tab-pane" id="tabVisuals" data-tab-pane="visuals">
+          <!-- Brand Kits -->
+          <section class="panel-section">
+            <div class="section-header">
+              <div class="section-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                <span>Brand Kits</span>
+              </div>
+              <span class="badge badge-muted" id="brandKitCountBadge">0 Saved</span>
+            </div>
+
+            <div class="kit-save-row">
+              <input type="text" id="brandKitNameInput" class="kit-input" placeholder="Kit name (e.g. Tech Fest)" maxlength="32" />
+              <button type="button" class="mini-btn kit-save-btn" id="saveKitBtn">Save Kit</button>
+            </div>
+
+            <div class="kit-load-row">
+              <select id="brandKitSelect" class="kit-select" aria-label="Saved Brand Kits">
+                <option value="">No saved kits yet</option>
+              </select>
+              <button type="button" class="mini-btn" id="loadKitBtn">Load</button>
+              <button type="button" class="mini-btn kit-del-btn" id="deleteKitBtn" title="Delete selected Brand Kit">Delete</button>
+            </div>
+          </section>
+
+          <!-- Visual Mood, Visualizer, Text Motion -->
+          <section class="panel-section">
+            <div class="section-header">
+              <div class="section-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                <span>Visual Mood &amp; Motion</span>
+              </div>
+            </div>
+
+            <div class="mood-grid">
+              <button type="button" class="mood-card active" data-mood="cyberpunk">
+                <span class="mood-swatch swatch-cyberpunk"></span>
+                <span class="mood-info">
+                  <strong>Cyberpunk Neon</strong>
+                  <small>Glitch, CRT &amp; cyan/magenta grid</small>
+                </span>
+              </button>
+              <button type="button" class="mood-card" data-mood="editorial">
+                <span class="mood-swatch swatch-editorial"></span>
+                <span class="mood-info">
+                  <strong>Minimalist Editorial</strong>
+                  <small>Cream canvas, serif + Swiss grid</small>
+                </span>
+              </button>
+              <button type="button" class="mood-card" data-mood="kinetic">
+                <span class="mood-swatch swatch-kinetic"></span>
+                <span class="mood-info">
+                  <strong>High-Energy Kinetic</strong>
+                  <small>Brutalist yellow/crimson slams</small>
+                </span>
+              </button>
+            </div>
+
+            <div class="sub-control-block">
+              <div class="sub-control-label">Visualizer Style</div>
+              <div class="option-grid-2" id="visualizerGrid" role="group" aria-label="Visualizer Style">
+                <button type="button" class="opt-pill active" data-visualizer="ring">Circular Ring</button>
+                <button type="button" class="opt-pill" data-visualizer="bars">Bottom Bars</button>
+                <button type="button" class="opt-pill" data-visualizer="particles">Particles</button>
+                <button type="button" class="opt-pill" data-visualizer="clean">Clean (Text)</button>
+              </div>
+            </div>
+
+            <div class="sub-control-block">
+              <div class="sub-control-label">Text Motion (Spring + Z-Drift)</div>
+              <div class="option-grid-2" id="textMotionGrid" role="group" aria-label="Text Motion">
+                <button type="button" class="opt-pill active" data-motion="slam">Slam In</button>
+                <button type="button" class="opt-pill" data-motion="typewriter">Type Glitch</button>
+                <button type="button" class="opt-pill" data-motion="wave">Wave Bounce</button>
+                <button type="button" class="opt-pill" data-motion="split">Split Reveal</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Media & Branding -->
+          <section class="panel-section">
+            <div class="section-header">
+              <div class="section-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <span>Media &amp; Branding</span>
+              </div>
+            </div>
+
+            <div class="media-upload-grid">
+              <div class="media-slot">
+                <label class="source-btn media-upload-btn" for="bgImageInput" id="bgUploadLabel">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><polyline points="21 15 16 10 5 21"/></svg>
+                  <span id="bgUploadText">Background</span>
+                  <input type="file" id="bgImageInput" accept="image/*" hidden />
+                </label>
+                <button type="button" class="clear-x-btn hidden" id="clearBgBtn" title="Clear Background Image">&times;</button>
+              </div>
+
+              <div class="media-slot">
+                <label class="source-btn media-upload-btn" for="logoImageInput" id="logoUploadLabel">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>
+                  <span id="logoUploadText">Brand Logo</span>
+                  <input type="file" id="logoImageInput" accept="image/*" hidden />
+                </label>
+                <button type="button" class="clear-x-btn hidden" id="clearLogoBtn" title="Clear Brand Logo">&times;</button>
+              </div>
+            </div>
+
+            <div class="logo-controls hidden" id="logoControls">
+              <div class="logo-pos-row">
+                <span class="sub-control-label">Logo Corner</span>
+                <div class="mini-seg">
+                  <button type="button" class="mini-seg-btn active" data-logo-pos="top-left">Top-Left</button>
+                  <button type="button" class="mini-seg-btn" data-logo-pos="bottom-right">Bottom-Right</button>
+                </div>
+              </div>
+              <div class="slider-group slider-group-tight">
+                <div class="slider-row">
+                  <label for="logoOpacitySlider">Logo Opacity</label>
+                  <span class="slider-val" id="logoOpacityVal">85%</span>
+                </div>
+                <input type="range" id="logoOpacitySlider" min="10" max="100" value="85" />
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- TAB 3: AUDIO -->
+        <div class="tab-pane" id="tabAudio" data-tab-pane="audio">
+          <section class="panel-section">
+            <div class="section-header">
+              <div class="section-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                <span>Audio Reactivity</span>
+              </div>
+              <span class="status-badge status-idle" id="audioStatusBadge">Idle</span>
+            </div>
+
+            <div class="audio-source-grid">
+              <button type="button" class="source-btn" id="micBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                <span>Live Mic</span>
+              </button>
+
+              <button type="button" class="source-btn" id="speechBtn" title="Live Voice-to-Typography (Chrome/Edge Web Speech API)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span>Live Speech</span>
+              </button>
+
+              <label class="source-btn" for="audioFileInput" id="uploadAudioLabel">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Upload Audio</span>
+                <input type="file" id="audioFileInput" accept="audio/*,.mp3,.wav,.ogg,.m4a" hidden />
+              </label>
+
+              <button type="button" class="source-btn tap-beat-btn" id="tapBeatBtn" title="Manually trigger a beat & visual pulse (B)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>Tap Beat</span>
+                <kbd>B</kbd>
+              </button>
+            </div>
+
+            <!-- Live Speech Transcript Pill -->
+            <div class="speech-live-pill hidden" id="speechLivePreview">
+              <span class="speech-dot"></span>
+              <span id="speechTranscriptText">Listening for speech...</span>
+            </div>
+
+            <!-- 5-Genre Built-in Beat Synthesizer Deck -->
+            <div class="beat-deck">
+              <div class="beat-deck-header">
+                <span class="beat-deck-title">5-Beat Synth Engine</span>
+                <label class="toggle-inline" title="Automatically match Visual Mood when switching beats">
+                  <input type="checkbox" id="autoSyncMoodToggle" checked />
+                  <span>Auto-Sync Mood</span>
+                </label>
+              </div>
+
+              <div class="beat-pill-grid" id="beatSelectorGrid" role="group" aria-label="Built-in Beats">
+                <button type="button" class="beat-pill active" data-beat="synthwave" title="118 BPM · Pairs with Cyberpunk Neon">
+                  <span class="beat-pill-name">Cyber Synthwave</span>
+                  <span class="beat-pill-bpm">118</span>
+                </button>
+                <button type="button" class="beat-pill" data-beat="lofi" title="85 BPM · Pairs with Minimalist Editorial">
+                  <span class="beat-pill-name">Lo-Fi Chill</span>
+                  <span class="beat-pill-bpm">85</span>
+                </button>
+                <button type="button" class="beat-pill" data-beat="trap" title="140 BPM · Pairs with High-Energy Kinetic">
+                  <span class="beat-pill-name">Trap / Phonk</span>
+                  <span class="beat-pill-bpm">140</span>
+                </button>
+                <button type="button" class="beat-pill" data-beat="house" title="126 BPM · Pairs with Cyberpunk Neon">
+                  <span class="beat-pill-name">Club House</span>
+                  <span class="beat-pill-bpm">126</span>
+                </button>
+                <button type="button" class="beat-pill beat-pill-wide" data-beat="afrobeat" title="105 BPM · Pairs with High-Energy Kinetic">
+                  <span class="beat-pill-name">Desi / Afrobeat Groove</span>
+                  <span class="beat-pill-bpm">105 BPM</span>
+                </button>
+              </div>
+
+              <div class="beat-transport-row">
+                <button type="button" class="source-btn" id="demoBeatBtn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                  <span id="demoBeatLabel">Play Beat</span>
+                </button>
+                <button type="button" class="hype-btn" id="bassDropBtn" title="Trigger Bass Drop Sweep & Burst (D)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  <span>Bass Drop</span>
+                  <kbd>D</kbd>
+                </button>
+              </div>
+
+              <div class="slider-group slider-group-tight">
+                <div class="slider-row">
+                  <label for="bpmSlider">Live Tempo (BPM)</label>
+                  <span class="slider-val" id="bpmSliderVal">118 BPM</span>
+                </div>
+                <input type="range" id="bpmSlider" min="70" max="160" value="118" />
+              </div>
+            </div>
+
+            <!-- Uploaded file transport bar -->
+            <div class="file-player hidden" id="filePlayer">
+              <button type="button" class="mini-play-btn" id="filePlayPauseBtn" title="Play / Pause Uploaded Audio">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" id="filePlayIcon"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              </button>
+              <div class="file-meta">
+                <span class="file-name" id="fileNameLabel">track.mp3</span>
+                <span class="file-time" id="fileTimeLabel">00:00 / 00:00</span>
+              </div>
+            </div>
+
+            <!-- Error / permission banner -->
+            <div class="audio-alert hidden" id="audioAlert"></div>
+
+            <!-- Sliders -->
+            <div class="slider-group">
+              <div class="slider-row">
+                <label for="noiseGateSlider">Mic Noise Gate</label>
+                <span class="slider-val" id="noiseGateVal">20%</span>
+              </div>
+              <input type="range" id="noiseGateSlider" min="0" max="100" value="20" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-row">
+                <label for="sensitivitySlider">Beat Sensitivity</label>
+                <span class="slider-val" id="sensitivityVal">65%</span>
+              </div>
+              <input type="range" id="sensitivitySlider" min="15" max="100" value="65" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-row">
+                <label for="speedSlider">Animation Speed</label>
+                <span class="slider-val" id="speedVal">1.0x</span>
+              </div>
+              <input type="range" id="speedSlider" min="50" max="200" value="100" />
+            </div>
+
+            <!-- Mini Frequency Spectrum -->
+            <div class="spectrum-wrap">
+              <div class="spectrum-header">
+                <span>Frequency Spectrum</span>
+                <span class="spectrum-bands" id="bandReadout">B 0% · M 0% · T 0%</span>
+              </div>
+              <canvas id="miniSpectrumCanvas" height="44"></canvas>
+            </div>
+          </section>
+        </div>
+      </aside>
+
+      <!-- CENTER STAGE -->
+      <section class="stage-area" id="stageArea">
+        <div class="stage-hud-top">
+          <div class="hud-pill">
+            <span class="beat-led" id="bassLed"></span>
+            <span id="bassIndicatorText">BASS READY</span>
+          </div>
+          <div class="hud-pill hud-mono">
+            <span id="bpmDisplay">124 BPM</span>
+            <span class="hud-sep">·</span>
+            <span id="aspectReadout">1080×1920</span>
+          </div>
+        </div>
+
+        <div class="canvas-frame-outer" id="canvasFrameOuter">
+          <div class="canvas-stage-wrapper ratio-9-16" id="canvasStageWrapper">
+            <canvas id="reelCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="stage-hud-bottom">
+          <div class="active-phrase-preview">
+            <span class="hud-label">NOW ON STAGE</span>
+            <span class="hud-phrase" id="stagePhraseLabel">DROP THE BASS</span>
+          </div>
+          <button type="button" class="exit-stage-btn" id="exitStageBtn" title="Exit Fullscreen Stage Mode (F or Esc)">
+            Exit Stage Mode (F)
+          </button>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: AI SOCIAL MEDIA MANAGER -->
+      <aside class="panel panel-right" id="rightPanel">
+        <div class="panel-header-sticky">
+          <div class="section-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+            <span>AI Social Manager</span>
+          </div>
+          <div class="ai-actions">
+            <span class="ai-mode-pill" id="aiModePill">Smart Local</span>
+            <button type="button" class="mini-btn" id="regenerateSocialBtn" title="Regenerate Social Package">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Refresh
+            </button>
+          </div>
+        </div>
+
+        <div class="social-cards" id="socialCardsContainer">
+          <!-- Hooks Card -->
+          <div class="social-card">
+            <div class="social-card-head">
+              <h3>3 Scroll-Stopping Hooks</h3>
+              <button type="button" class="copy-btn" data-copy-target="hooksOutput">Copy</button>
+            </div>
+            <div class="social-card-body" id="hooksOutput"></div>
+          </div>
+
+          <!-- Instagram Reels Card -->
+          <div class="social-card">
+            <div class="social-card-head">
+              <h3>Instagram Reels</h3>
+              <button type="button" class="copy-btn" data-copy-target="igOutput">Copy</button>
+            </div>
+            <div class="social-card-body" id="igOutput"></div>
+          </div>
+
+          <!-- TikTok / Shorts Card -->
+          <div class="social-card">
+            <div class="social-card-head">
+              <h3>TikTok / YouTube Shorts</h3>
+              <button type="button" class="copy-btn" data-copy-target="tiktokOutput">Copy</button>
+            </div>
+            <div class="social-card-body" id="tiktokOutput"></div>
+          </div>
+
+          <!-- LinkedIn Card -->
+          <div class="social-card">
+            <div class="social-card-head">
+              <h3>LinkedIn</h3>
+              <button type="button" class="copy-btn" data-copy-target="linkedinOutput">Copy</button>
+            </div>
+            <div class="social-card-body" id="linkedinOutput"></div>
+          </div>
+
+          <!-- Hashtag Pack & Tip -->
+          <div class="social-card">
+            <div class="social-card-head">
+              <h3>Hashtags &amp; Posting Tip</h3>
+              <button type="button" class="copy-btn" data-copy-target="hashtagsOutput">Copy</button>
+            </div>
+            <div class="social-card-body" id="hashtagsOutput"></div>
+            <div class="posting-tip" id="postingTipOutput"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- GEMINI SETTINGS MODAL -->
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle">AI Social Manager Settings</h2>
+        <button type="button" class="icon-btn" id="closeSettingsBtn" aria-label="Close modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          VibeSync Studio includes an offline <strong>Smart Local Generator</strong> that works out of the box with zero setup.
+          Optionally enter a Google Gemini API key below to generate live AI-tailored hooks and captions.
+        </p>
+        <label class="field-label" for="geminiKeyInput">Gemini API Key (stored locally in browser)</label>
+        <input type="password" id="geminiKeyInput" class="text-input" placeholder="AIza..." autocomplete="off" />
+        <div class="modal-status" id="geminiKeyStatus"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="clearKeyBtn">Clear Key</button>
+        <button type="button" class="btn btn-primary" id="saveKeyBtn">Save &amp; Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script defer src="js/presets.js"></script>
+  <script defer src="js/audio-engine.js"></script>
+  <script defer src="js/canvas-renderer.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
