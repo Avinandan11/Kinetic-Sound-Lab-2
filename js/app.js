@@ -3,6 +3,7 @@
 
   const GEMINI_KEY_STORAGE = "vibesync_gemini_api_key";
   const BRAND_KITS_STORAGE = "vibesync_brand_kits";
+  const UI_THEME_STORAGE = "vibesync_ui_theme";
 
   function formatTime(seconds) {
     if (!Number.isFinite(seconds) || seconds < 0) return "00:00";
@@ -63,6 +64,15 @@
     const bgUploadLabel = document.getElementById("bgUploadLabel");
     const bgUploadText = document.getElementById("bgUploadText");
     const clearBgBtn = document.getElementById("clearBgBtn");
+    const bgVideoInput = document.getElementById("bgVideoInput");
+    const bgVideoLabel = document.getElementById("bgVideoLabel");
+    const bgVideoText = document.getElementById("bgVideoText");
+    const clearVideoBtn = document.getElementById("clearVideoBtn");
+    const videoControls = document.getElementById("videoControls");
+    const videoPlayPauseBtn = document.getElementById("videoPlayPauseBtn");
+    const pureVideoModeToggle = document.getElementById("pureVideoModeToggle");
+    const videoDimmerSlider = document.getElementById("videoDimmerSlider");
+    const videoDimmerVal = document.getElementById("videoDimmerVal");
     const logoImageInput = document.getElementById("logoImageInput");
     const logoUploadLabel = document.getElementById("logoUploadLabel");
     const logoUploadText = document.getElementById("logoUploadText");
@@ -91,6 +101,7 @@
     const aspectReadout = document.getElementById("aspectReadout");
 
     const safeZonesBtn = document.getElementById("safeZonesBtn");
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
     const stageModeBtn = document.getElementById("stageModeBtn");
     const exitStageBtn = document.getElementById("exitStageBtn");
     const saveCoverBtn = document.getElementById("saveCoverBtn");
@@ -122,6 +133,8 @@
     let currentMood = "cyberpunk";
     let showSafeZones = false;
     let bgObjectUrl = null;
+    let bgVideoObjectUrl = null;
+    let bgVideoEl = null;
     let logoObjectUrl = null;
     let logoDataUrl = "";
     let logoFileName = "";
@@ -840,9 +853,90 @@
       if (bgObjectUrl) URL.revokeObjectURL(bgObjectUrl);
       bgObjectUrl = null;
       renderer.setBackgroundImage(null);
-      bgUploadText.textContent = "Background";
+      bgUploadText.textContent = "Bg Image";
       bgUploadLabel.classList.remove("active");
       clearBgBtn.classList.add("hidden");
+    });
+
+    // Background Video upload, Pure Video Mode & Dimmer
+    function clearBackgroundVideo() {
+      if (bgVideoEl) {
+        try { bgVideoEl.pause(); } catch (_) {}
+        bgVideoEl.removeAttribute("src");
+        bgVideoEl.load();
+      }
+      if (bgVideoObjectUrl) {
+        URL.revokeObjectURL(bgVideoObjectUrl);
+        bgVideoObjectUrl = null;
+      }
+      renderer.setBackgroundVideo(null);
+      bgVideoText.textContent = "Background Video (.mp4 / .webm)";
+      bgVideoLabel.classList.remove("active");
+      clearVideoBtn.classList.add("hidden");
+      videoControls.classList.add("hidden");
+    }
+
+    bgVideoInput.addEventListener("change", (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+
+      if (bgVideoObjectUrl) URL.revokeObjectURL(bgVideoObjectUrl);
+      bgVideoObjectUrl = URL.createObjectURL(file);
+
+      if (!bgVideoEl) {
+        bgVideoEl = document.createElement("video");
+        bgVideoEl.muted = true;
+        bgVideoEl.loop = true;
+        bgVideoEl.playsInline = true;
+      }
+
+      bgVideoEl.onloadeddata = () => {
+        bgVideoEl.play().catch(() => {});
+        videoPlayPauseBtn.textContent = "Pause Video";
+      };
+      bgVideoEl.onerror = () => {
+        clearBackgroundVideo();
+        showToast("Could not load selected video file");
+      };
+
+      bgVideoEl.src = bgVideoObjectUrl;
+      bgVideoEl.play().catch(() => {});
+
+      // Automatically turn ON Pure Video Mode when a video is uploaded
+      pureVideoModeToggle.checked = true;
+      renderer.setPureVideoMode(true);
+      renderer.setVideoDimmer(Number(videoDimmerSlider.value) / 100);
+      renderer.setBackgroundVideo(bgVideoEl);
+
+      bgVideoText.textContent = file.name;
+      bgVideoLabel.classList.add("active");
+      clearVideoBtn.classList.remove("hidden");
+      videoControls.classList.remove("hidden");
+      videoPlayPauseBtn.textContent = "Pause Video";
+      bgVideoInput.value = "";
+    });
+
+    clearVideoBtn.addEventListener("click", clearBackgroundVideo);
+
+    videoPlayPauseBtn.addEventListener("click", () => {
+      if (!bgVideoEl) return;
+      if (bgVideoEl.paused) {
+        bgVideoEl.play().catch(() => {});
+        videoPlayPauseBtn.textContent = "Pause Video";
+      } else {
+        bgVideoEl.pause();
+        videoPlayPauseBtn.textContent = "Play Video";
+      }
+    });
+
+    pureVideoModeToggle.addEventListener("change", () => {
+      renderer.setPureVideoMode(pureVideoModeToggle.checked);
+    });
+
+    videoDimmerSlider.addEventListener("input", () => {
+      const val = Number(videoDimmerSlider.value);
+      videoDimmerVal.textContent = `${val}%`;
+      renderer.setVideoDimmer(val / 100);
     });
 
     logoImageInput.addEventListener("change", (ev) => {
@@ -927,7 +1021,24 @@
       renderer.setSpeed(val);
     });
 
+    function applyUiTheme(theme, persist = false) {
+      const normalized = theme === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", normalized);
+      themeToggleBtn.setAttribute("aria-pressed", String(normalized === "light"));
+      themeToggleBtn.title =
+        normalized === "light" ? "Switch to Dark Mode" : "Switch to Light Mode";
+      if (persist) {
+        try {
+          localStorage.setItem(UI_THEME_STORAGE, normalized);
+        } catch (_) {}
+      }
+    }
+
     safeZonesBtn.addEventListener("click", toggleSafeZones);
+    themeToggleBtn.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+      applyUiTheme(current === "light" ? "dark" : "light", true);
+    });
     stageModeBtn.addEventListener("click", () => setStageMode(!isStageMode));
     exitStageBtn.addEventListener("click", () => setStageMode(false));
     saveCoverBtn.addEventListener("click", saveCoverThumbnail);
@@ -1041,6 +1152,8 @@
     });
 
     // Initial bootstrap
+    const savedTheme = localStorage.getItem(UI_THEME_STORAGE);
+    applyUiTheme(savedTheme === "light" ? "light" : "dark", false);
     loadPreset("music");
     setAspectRatio("9:16");
     setMood("cyberpunk");

@@ -26,6 +26,9 @@
 
       // Custom branding media
       this.bgImage = null;
+      this.bgVideo = null;
+      this.pureVideoMode = true;
+      this.videoDimmer = 0.2;
       this.logoImage = null;
       this.logoPosition = "top-left"; // 'top-left' | 'bottom-right'
       this.logoOpacity = 0.85;
@@ -161,6 +164,27 @@
 
     setBackgroundImage(img) {
       this.bgImage = img || null;
+    }
+
+    setBackgroundVideo(videoEl) {
+      this.bgVideo = videoEl || null;
+    }
+
+    setPureVideoMode(enabled) {
+      this.pureVideoMode = Boolean(enabled);
+    }
+
+    setVideoDimmer(opacity) {
+      this.videoDimmer = Math.max(0, Math.min(0.7, opacity));
+    }
+
+    hasActiveVideo() {
+      return Boolean(
+        this.bgVideo &&
+          this.bgVideo.readyState >= 2 &&
+          this.bgVideo.videoWidth > 0 &&
+          this.bgVideo.videoHeight > 0
+      );
     }
 
     setBrandLogo(img) {
@@ -308,7 +332,11 @@
       this._updateParticles(stepDt, bass, treble);
       this._updateBursts(stepDt, bass);
 
-      if (this.mood === "cyberpunk") {
+      const videoActive = this.hasActiveVideo();
+
+      if (videoActive && this.pureVideoMode) {
+        this._renderPureVideo(ctx, w, h, bass, pulse);
+      } else if (this.mood === "cyberpunk") {
         this._renderCyberpunk(ctx, w, h, bass, mid, treble, pulse, waveform, freqBins);
       } else if (this.mood === "editorial") {
         this._renderEditorial(ctx, w, h, bass, mid, treble, pulse, waveform, freqBins);
@@ -319,7 +347,7 @@
       // Brand Logo watermark (always exported in WebM & PNG)
       this._drawBrandLogo(ctx, w, h);
 
-      if (this.dropFlash > 0.01) {
+      if (this.dropFlash > 0.01 && !(videoActive && this.pureVideoMode)) {
         ctx.fillStyle =
           this.mood === "editorial"
             ? `rgba(217, 56, 30, ${this.dropFlash * 0.45})`
@@ -381,9 +409,30 @@
     }
 
     /* =========================================================================
-       CUSTOM BACKGROUND IMAGE & BRAND LOGO
+       CUSTOM BACKGROUND VIDEO / IMAGE & BRAND LOGO
        ========================================================================= */
+    _drawBackgroundVideo(ctx, w, h) {
+      if (!this.hasActiveVideo()) return false;
+      const vw = this.bgVideo.videoWidth;
+      const vh = this.bgVideo.videoHeight;
+      const scale = Math.max(w / vw, h / vh);
+      const drawW = vw * scale;
+      const drawH = vh * scale;
+      const drawX = (w - drawW) * 0.5;
+      const drawY = (h - drawH) * 0.5;
+
+      ctx.save();
+      ctx.drawImage(this.bgVideo, drawX, drawY, drawW, drawH);
+      if (this.videoDimmer > 0.001) {
+        ctx.fillStyle = `rgba(0, 0, 0, ${this.videoDimmer})`;
+        ctx.fillRect(0, 0, w, h);
+      }
+      ctx.restore();
+      return true;
+    }
+
     _drawCustomBackground(ctx, w, h, bass, pulse, scrimColor) {
+      if (this._drawBackgroundVideo(ctx, w, h)) return true;
       if (!this.bgImage || !this.bgImage.width || !this.bgImage.height) return false;
       const zoom = 1.0 + Math.min(0.06, (bass * 0.045 + pulse * 0.03));
       const scale = Math.max(w / this.bgImage.width, h / this.bgImage.height) * zoom;
@@ -695,6 +744,7 @@
                 shadowBlur: hookActive ? Math.max(shadowBlur, 22) : shadowBlur,
                 hardShadowColor,
                 chromaticSplit,
+                outlineWidth: Math.round(effectiveFont * 0.08),
                 glitchShift: (this.glitchAmount * 12 + bass * 6) * (wIdx % 2 === 0 ? 1 : -1)
               });
               ctx.restore();
@@ -725,6 +775,7 @@
           shadowBlur: hookActive ? Math.max(shadowBlur, 26) : shadowBlur,
           hardShadowColor,
           chromaticSplit: chromaticSplit || (this.textMotion === "typewriter" && typeProgress < 1),
+          outlineWidth: Math.round(effectiveFont * 0.08),
           glitchShift
         });
       });
@@ -758,13 +809,15 @@
     }
 
     _strokeAndFillText(ctx, text, x, y, style) {
-      if (style.hardShadowColor) {
+      const videoReadability = this.hasActiveVideo();
+
+      if (style.hardShadowColor && !videoReadability) {
         ctx.shadowBlur = 0;
         ctx.fillStyle = style.hardShadowColor;
         ctx.fillText(text, x + 7, y + 7);
       }
 
-      if (style.chromaticSplit && Math.abs(style.glitchShift) > 1.5) {
+      if (style.chromaticSplit && Math.abs(style.glitchShift) > 1.5 && !(videoReadability && this.pureVideoMode)) {
         ctx.shadowBlur = 0;
         ctx.fillStyle = "rgba(255, 0, 170, 0.82)";
         ctx.fillText(text, x - style.glitchShift, y + 1.5);
@@ -772,11 +825,33 @@
         ctx.fillText(text, x + style.glitchShift, y - 1.5);
       }
 
+      if (videoReadability) {
+        ctx.save();
+        ctx.shadowColor = "rgba(0, 0, 0, 0.9)";
+        ctx.shadowBlur = 20;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 3;
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.82)";
+        ctx.lineWidth = Math.max(3, (style.outlineWidth || 4));
+        ctx.lineJoin = "round";
+        ctx.strokeText(text, x, y);
+        ctx.restore();
+      }
+
       if (style.shadowColor) {
         ctx.shadowColor = style.shadowColor;
         ctx.shadowBlur = style.shadowBlur;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = videoReadability ? 3 : 0;
+      } else if (videoReadability) {
+        ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 3;
       } else {
         ctx.shadowBlur = 0;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 0;
       }
 
       ctx.fillStyle = style.fill;
@@ -894,6 +969,40 @@
       ctx.fillText("REELS / SHORTS SAFE ZONE (NO EXPORT)", w * 0.075, topUnsafeH - 15);
 
       ctx.restore();
+    }
+
+    /* =========================================================================
+       PURE VIDEO MODE (Video + Kinetic Typography Only)
+       ========================================================================= */
+    _renderPureVideo(ctx, w, h, bass, pulse) {
+      this._drawBackgroundVideo(ctx, w, h);
+
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const isEditorial = this.mood === "editorial";
+      const isKinetic = this.mood === "kinetic";
+
+      this._drawAnimatedPhrase(ctx, {
+        text: isEditorial ? this.getCurrentPhrase() : this.getCurrentPhrase().toUpperCase(),
+        cx,
+        cy,
+        maxW: w * 0.84,
+        baseFontSize: Math.round(Math.min(w, h) * 0.098),
+        fontFamily: isEditorial
+          ? '"Georgia", "Times New Roman", serif'
+          : isKinetic
+          ? '"Impact", "Arial Black", "Inter", sans-serif'
+          : '"Inter", "Segoe UI", system-ui, sans-serif',
+        fontWeight: isEditorial ? "700" : "900",
+        slant: isKinetic ? -0.1 : 0,
+        fillColor: "#FFFFFF",
+        altColor: isKinetic ? "#FFE600" : "#FFFFFF",
+        shadowColor: "rgba(0, 0, 0, 0.88)",
+        shadowBlur: 18 + pulse * 6,
+        chromaticSplit: false,
+        bass,
+        pulse
+      });
     }
 
     /* =========================================================================
